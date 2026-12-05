@@ -628,6 +628,21 @@ header h1{letter-spacing:.2em!important}
 .cover .fr7 img,.ucover .fr7 img{position:absolute;inset:0}
 .cover{display:block!important;grid-template-rows:none!important}
 @media(max-width:700px){header .uctl .useg{flex:1 1 100%!important}header .uctl .usearch{flex:1 1 0!important;order:1}header .uctl #ux{order:2}.mode{border-right:0!important}}
+/* v7.1: story panel docked to the side on desktop */
+@media(min-width:901px){
+.dock{left:auto!important;right:14px!important;top:14px!important;bottom:14px!important;transform:none!important;width:min(390px,30vw)!important;display:flex!important;flex-direction:column;gap:8px}
+.dock .rib{flex:none;overflow-x:auto;scrollbar-width:none}
+.dock .ph{flex:0 0 auto!important;min-width:0;padding:4px 10px 2px!important;font-size:10.5px!important;letter-spacing:.12em}
+.book{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.pages{flex:1 1 auto;min-height:0;height:100%}
+.pg{grid-template-columns:1fr!important;grid-template-rows:clamp(190px,36vh,330px) minmax(0,1fr)!important;min-height:0!important;height:100%}
+.pg .scene,.pg .pic{height:100%!important;min-height:0!important;aspect-ratio:auto!important}
+.tx{padding:16px 20px 18px!important;overflow-y:auto;scrollbar-width:thin}
+.pg h2{font-size:clamp(22px,1.9vw,28px)!important}
+.line{font-size:15.5px!important}
+.arw{top:calc(clamp(190px,36vh,330px)/2)!important;width:44px!important;height:44px!important;background:#0e0c09aa!important}
+.zoom{right:auto!important;left:14px!important}
+}
 @media(max-width:760px){
 html,body{height:auto}.app{display:block;height:auto}.stage{display:flex;flex-direction:column}
 .mapw{position:relative;height:44svh;min-height:300px}.dock{position:static;transform:none;width:auto;padding:8px;background:var(--band);gap:8px}
@@ -1966,8 +1981,8 @@ mks.addEventListener("keydown",e=>{if(e.key=="Enter"||e.key==" "){e.preventDefau
 const cz=f=>zoomAt(f,vb.x+vb.w/2,vb.y+vb.h/2);
 document.getElementById("zi").onclick=()=>cz(.6);document.getElementById("zo").onclick=()=>cz(1/.6);
 document.getElementById("zr").onclick=()=>{const a=chain();let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const x of a){x0=Math.min(x0,x.xy[0]);y0=Math.min(y0,x.xy[1]);x1=Math.max(x1,x.xy[0]);y1=Math.max(y1,x.xy[1])}
-const r=svg.getBoundingClientRect(),asp=r.width/r.height,pad=60;let w=x1-x0+pad*2,h=(y1-y0+pad*2)/(1-dockPad());if(w/h>asp)h=w/asp;else w=h*asp;fly({x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2+dockPad()*h/2,w,h})};
-const dockPad=()=>innerWidth>760?Math.min(.55,(document.querySelector(".dock").offsetHeight+20)/svg.getBoundingClientRect().height):0;
+const r=svg.getBoundingClientRect(),asp=r.width/r.height,pad=60;let w=(x1-x0+pad*2)/(1-sidePad()),h=(y1-y0+pad*2)/(1-dockPad());if(w/h>asp)h=w/asp;else w=h*asp;fly({x:(x0+x1)/2-w*(1-sidePad())/2,y:(y0+y1)/2-h/2+dockPad()*h/2,w,h})};
+const sidePad=()=>innerWidth>900?Math.min(.5,(document.querySelector(".dock").offsetWidth+28)/svg.getBoundingClientRect().width):0;const dockPad=()=>innerWidth>900?0:innerWidth>760?Math.min(.55,(document.querySelector(".dock").offsetHeight+20)/svg.getBoundingClientRect().height):0;
 function pickGroup(k){const g=groups[k],a=chain(),inA=g.evs.filter(v=>a.includes(v)),pool=inA.length?inA:g.evs,i=pool.indexOf(st.sel);stop();select(pool[(i+1)%pool.length],true)}
 /* ---------- book ---------- */
 const pages=document.getElementById("pages"),rib=document.getElementById("rib");let builtFor="",scrolling=false;
@@ -1993,7 +2008,7 @@ const k=gk(x);if(!visited.has(k)){visited.add(k);try{localStorage.setItem("epic-
 if(builtFor!=(st.hero||st.epic)){buildBook();observe()}paint();if(!fromScroll)turnTo(x);
 const a=chain(),i=a.indexOf(x);document.getElementById("prev").disabled=i<=0;document.getElementById("next").disabled=i>=a.length-1;
 pages.querySelectorAll(".pg").forEach(p=>p.classList.toggle("live",p.dataset.id==x.id));playScene(x);renderRib();renderTop();drawTrail();drawMarkers();tokT=performance.now();drawToken(prev&&gk(prev)!=k&&chain().includes(prev)?prev.xy:null);
-if(go){const r=svg.getBoundingClientRect(),dp=dockPad(),w=Math.min(vb.w,(vb.w0||W0)/2.2),h=w*r.height/r.width,[px,py]=x.xy;fly({x:px-w/2,y:py-h*(1-dp)/2-h*.05,w,h})}}
+if(go){const r=svg.getBoundingClientRect(),dp=dockPad(),w=Math.min(vb.w,(vb.w0||W0)/2.2),h=w*r.height/r.width,[px,py]=x.xy;fly({x:px-w*(1-sidePad())/2,y:py-h*(1-dp)/2-h*.05,w,h})}}
 function step(d){const a=chain(),i=a.indexOf(st.sel),n=a[i+d];if(n)select(n,true);return!!n}
 function stop(){clearInterval(st.play);st.play=null}
 function speak(x){const S=window.speechSynthesis;if(!S)return;if(S.speaking){S.cancel();return}const u=new SpeechSynthesisUtterance(x.t+". "+x.line+" "+x.d);const vs=S.getVoices(),v=vs.find(v=>/en-IN/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.rate=.9;try{S.speak(u)}catch(e){}}
